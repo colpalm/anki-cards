@@ -377,7 +377,7 @@ Roughly how long do each of these take: a memory read, an SSD random read, a rou
 - **Hard disk seek**: ~10 ms
 - **Round trip across continents**: ~150 ms
 
-Exact values vary with hardware, so know the scale and the gaps between them rather than precise figures. Each step down this list is roughly 10x to 1,000x slower than the one before.
+Exact values vary with hardware, so know the scale and the gaps between them rather than precise figures. Each step down this list is roughly 5x to 1,000x slower than the one before.
 
 **Tags:**
 system-design::estimation source::system-design-interview-xu
@@ -493,5 +493,60 @@ So a count times a size converts directly: **1 million users × 1 KB each = 1 GB
 
 **Tags:**
 system-design::estimation source::system-design-interview-xu
+
+---
+
+### Chapter 3: A Framework for System Design Interviews
+
+### System Design Interview Framework
+<!-- anki:1797309199428 -->
+
+**Front:**
+What are the steps for working through a system design interview, and roughly how long does each take in a 45-minute session? (4 steps)
+
+**Back:**
+1. **Understand the problem and set the scope** (3–10 min): ask questions and agree on requirements and assumptions. Designing before this risks solving the wrong problem.
+2. **Propose a high-level design and get buy-in** (10–15 min): sketch the main components, check them against rough estimates, and agree on the blueprint before going deeper.
+3. **Deep dive** (10–25 min): work through the most critical components and their tradeoffs, steered by what the interviewer cares about.
+4. **Wrap up** (3–5 min): recap the design, then discuss its weaknesses and next steps.
+
+**Tags:**
+system-design::interviewing source::system-design-interview-xu
+
+---
+
+### What to Clarify Before Designing
+<!-- anki:1797309199494 -->
+
+**Front:**
+What should you clarify before starting a system design? (4 areas)
+
+**Back:**
+- **Features**: what are the core use cases, and what's out of scope?
+- **Scale**: how many users now, how fast will that grow, and is the load mostly reads or writes?
+- **Quality requirements**: what latency and availability are needed, and is slightly stale data acceptable?
+- **Constraints**: what existing tech stack and services can or must you use?
+
+Why: the answers decide the design. For example, a read-heavy system that tolerates stale data can lean on caches and replicas, while one that needs strict consistency can't do so as freely.
+
+**Tags:**
+system-design::interviewing source::system-design-interview-xu
+
+---
+
+### What to Cover in the Design Wrap-Up
+<!-- anki:1797309199558 -->
+
+**Front:**
+After presenting a system design, what should you discuss to critique and extend it? (4 topics)
+
+**Back:**
+- **Bottlenecks**: what limits the design, and how would you improve it? Never claim it's perfect.
+- **Failure cases**: what happens when a server dies or the network drops?
+- **Operations**: how do you monitor metrics and errors, and how do you roll out changes?
+- **The next scale curve**: what has to change to go from 1 million to 10 million users?
+
+**Tags:**
+system-design::interviewing source::system-design-interview-xu
 
 ---
