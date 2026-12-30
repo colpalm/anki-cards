@@ -863,7 +863,7 @@ removed = stack.pop() # Pop (2)
 ### Python Queue with collections.deque
 <!-- anki:1766599236350 -->
 **Front:**
-How do you implement a FIFO queue in Python? Show the import and the enqueue/dequeue operations.
+How do you implement a FIFO queue in Python? Show the import and the enqueue/dequeue operations. (2 operations)
 
 **Back:**
 Use `collections.deque` for **FIFO** (First In, First Out) queues.
@@ -909,7 +909,7 @@ queue.append(1)
 queue.popleft()  # No shifting
 ```
 
-**Note:** For multi-threaded code, use `queue.Queue` which provides thread-safe operations.
+**Note:** To pass work between threads, use `queue.Queue`. It adds locking plus blocking `get()`/`put()`, so consumers can safely wait for items.
 
 ---
 
@@ -952,15 +952,15 @@ Looking up `d[i]` takes three steps:
 - **The walk (the O(n) part)** — hop that many `rightlink` pointers to reach the block
 - **Array access (free)** — one direct offset into `block->data[slot]`
 
-The block number is an **ordinal, not an address**. Blocks are separately allocated and scattered in memory, and the only record of where block 2 lives is the link field inside block 1 — so there is no way to jump straight there. Skipping the walk would require an array of block addresses, and maintaining that array would put an O(n) resize back into `appendleft()`, which is the whole point of a deque.
+The block number is an **ordinal, not an address**. Blocks are separately allocated and scattered in memory, and the only record of where block 2 lives is the link field inside block 1 — so there is no way to jump straight there. Skipping the walk would require an array of block addresses, which adds complexity and occasional O(n) resizes. CPython chose cheap, predictable operations at the ends over fast indexing in the middle.
 
 CPython walks from whichever end is closer, so the true cost is **O(min(i, n-i))**.
 
-The 64-wide blocks make the walk 64x coarser than a node-per-element list, which hides the cost at small sizes — but dividing by a constant doesn't change the complexity class. Measured cost of `d[n//2]` vs `list[n//2]` (flat at ~17 ns):
-- n = 2,000 — ~29 ns (~2x)
-- n = 20,000 — ~174 ns (~10x)
-- n = 200,000 — ~9,000 ns (~540x)
-- n = 2,000,000 — ~100,000 ns (~5,900x)
+The 64-wide blocks make the walk 64x coarser than a node-per-element list, which hides the cost at small sizes — but dividing by a constant doesn't change the complexity class. Time for one `d[n//2]` lookup, compared with `list[n//2]` (flat at ~17 ns):
+- n = 2,000 — ~29 ns (~2x slower)
+- n = 20,000 — ~174 ns (~10x slower)
+- n = 200,000 — ~9,000 ns (~540x slower)
+- n = 2,000,000 — ~100,000 ns (~5,900x slower)
 
 It degrades *worse* than linear once the block chain outgrows CPU cache: each hop is a dependent memory read that can't be prefetched, since you don't know the next address until the current read returns.
 
